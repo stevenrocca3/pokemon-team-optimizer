@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { getSiteStats } from '../api'
-import { proofStats, type ProofStat } from '../lib/site-stats'
+import { proofGridClass, proofStats, type ProofStat } from '../lib/site-stats'
 import { prefersReducedMotion } from '../lib/motion'
 import { pixelCorners } from '../lib/pixel'
 
@@ -23,7 +23,7 @@ export function ProofStrip() {
 
   return (
     <section aria-label="DexPresso in numbers" className="border-y border-line bg-surface/70 py-10">
-      <ul className={`mx-auto grid max-w-5xl gap-4 px-4 sm:grid-cols-2 ${shown.length >= 3 ? 'lg:grid-cols-4' : ''} justify-center`}>
+      <ul className={`mx-auto grid gap-4 px-4 ${proofGridClass(shown.length)}`}>
         {shown.map((stat) => (
           <li
             key={stat.label}

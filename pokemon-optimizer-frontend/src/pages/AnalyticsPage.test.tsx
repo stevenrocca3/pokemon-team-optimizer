@@ -113,6 +113,23 @@ describe('AnalyticsPage', () => {
     expect(items[1].textContent).toContain('Medicham / Lickitung / Noctowl')
   })
 
+  // The win rate shown is the team's real one (5W 1L is 83.3%), not the smoothed estimate the rank score uses (75%).
+  it("shows each top team's real win rate beside its record", async () => {
+    renderWith(playerAnalytics())
+    const items = within(await screen.findByRole('list', { name: 'Your top teams' })).getAllByRole('listitem')
+    expect(items[0].textContent).toContain('Win rate 83.3%')
+    expect(items[1].textContent).toContain('Win rate 33.3%')
+  })
+
+  // Recordings that stop early have no result: a team with none has no win rate to show yet.
+  it('shows no win rate for a team without results', async () => {
+    const [first] = playerAnalytics().topTeams
+    renderWith(playerAnalytics({ topTeams: [{ ...first, wins: 0, losses: 0, winRatePct: 50 }] }))
+    const [item] = within(await screen.findByRole('list', { name: 'Your top teams' })).getAllByRole('listitem')
+    expect(item.textContent).toContain('Win rate –')
+    expect(item.textContent).not.toContain('50.0%')
+  })
+
   // The history lists each saved battle, newest first, linking to its review (/match/ + the job id, no dashes).
   it('links each saved battle to its review', async () => {
     renderWith(playerAnalytics())
