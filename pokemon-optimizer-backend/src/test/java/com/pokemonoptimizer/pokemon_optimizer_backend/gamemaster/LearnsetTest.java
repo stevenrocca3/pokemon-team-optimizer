@@ -34,4 +34,22 @@ public class LearnsetTest
     {   // Dynamic Punch is Medicham's, but it's a charged move
         assertFalse(MEDICHAM.allows("DYNAMIC_PUNCH", List.of("ICE_PUNCH")));
     }
+
+    // PvPoke gives every Shadow-eligible species Return, the move Purifying teaches; Cup metas use it (Diggersby)
+    @Test
+    public void allowsReturnOnAShadowEligibleSpecies()
+    {
+        SpeciesLookup species = new SpeciesLookup();
+        Learnset diggersby = species.findById("diggersby").orElseThrow().learnset();
+
+        assertTrue(diggersby.allows("MUD_SHOT", List.of("DIG", "RETURN")));
+        assertTrue(diggersby.eliteMoves().contains("RETURN"), "Return can't be taught with a TM");
+        assertTrue(species.legacyMoves("diggersby").contains("RETURN"));
+    }
+
+    @Test
+    public void rejectsReturnOnASpeciesThatCantBeShadow()
+    {   // Medicham has no Shadow form, so it can't be Purified
+        assertFalse(MEDICHAM.allows("COUNTER", List.of("DYNAMIC_PUNCH", "RETURN")));
+    }
 }

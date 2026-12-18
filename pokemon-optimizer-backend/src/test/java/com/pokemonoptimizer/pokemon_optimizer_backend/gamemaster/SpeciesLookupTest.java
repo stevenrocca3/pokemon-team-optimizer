@@ -82,9 +82,10 @@ public class SpeciesLookupTest
         String key = "muk"; 
         SpeciesType muk = sl.findById(key).orElseThrow();
         HashSet<String> exp = new HashSet<>();
-        //  ACID and LICK
+        //  ACID and LICK, and RETURN, which every Shadow-eligible species gets from Purifying
         exp.add("LICK");
         exp.add("ACID");
+        exp.add("RETURN");
         Set<String> expected = Set.copyOf(exp);
         assertEquals(expected, muk.learnset().eliteMoves());
     }

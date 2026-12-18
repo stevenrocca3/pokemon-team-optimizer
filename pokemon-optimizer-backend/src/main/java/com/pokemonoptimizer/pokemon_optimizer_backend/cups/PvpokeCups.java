@@ -84,10 +84,15 @@ public final class PvpokeCups
                 notes.add(label + ": skipped, its meta has only " + meta.size() + " Pokémon DexPresso can build");
                 continue;
             }
+            CupRules eligibility = new CupRules(filters(cup.get("include")), filters(cup.get("exclude")));
             List<String> rules = new ArrayList<>();
             format.path("rules").forEach(rule -> rules.add(tidy(rule.asString())));
+            if (rules.isEmpty())
+            {
+                rules.addAll(CupRuleText.describe(eligibility, cp, species, moves));
+            }
             parsed.add(new CupFormat(key, cupName, title, cp, cup.path("partySize").asInt(3) == 6 ? 6 : 3, List.copyOf(rules),
-                new CupRules(filters(cup.get("include")), filters(cup.get("exclude"))), List.copyOf(meta)));
+                eligibility, List.copyOf(meta)));
         }
         if (parsed.isEmpty())
         {

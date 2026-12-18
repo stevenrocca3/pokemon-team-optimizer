@@ -239,4 +239,18 @@ public class PvpokeCupsTest
         assertThat(first.chargedMoves()).containsExactly("SUPER_POWER", "THUNDER_PUNCH");
         assertThat(parsed.notes()).anySatisfy(note -> assertThat(note).contains("dragonite_mega").contains("OUTRAGE_PLUS"));
     }
+
+    // PvPoke ships some Cups (Battle Frontier, Paw Cup) with no rule lines; they're written from the filters instead
+    @Test
+    public void aFormatWithoutRuleLinesGetsThemFromItsFilters()
+    {
+        String format = FANTASY_FORMAT.replace("\"rules\": [\"Only Steel, Dragon and Fairy types.\"]", "\"rules\": []");
+
+        CupFormat fantasy = parse(gamemaster("[" + format + "]", "[" + FANTASY_CUP + "]")).formats().get(0);
+
+        assertThat(fantasy.rules()).containsExactly(
+            "Pokémon must be at or below 1,500 CP to enter.",
+            "Only Steel-, Dragon-, and Fairy-type Pokémon are eligible.",
+            "Mega Pokémon are not eligible.");
+    }
 }

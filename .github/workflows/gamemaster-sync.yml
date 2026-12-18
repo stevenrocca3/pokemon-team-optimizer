@@ -57,6 +57,7 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
             echo "stamp=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["timestamp"][:10])' "$RUNNER_TEMP/live.json")" >> "$GITHUB_OUTPUT"
             cp "$RUNNER_TEMP/live.json" "$SNAPSHOT"
+            python3 -I tools/gamemaster-sync/pretty.py "$SNAPSHOT"   # PvPoke ships it minified; keep diffs readable
           else
             exit "$code"
           fi
