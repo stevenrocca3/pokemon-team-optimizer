@@ -349,19 +349,28 @@ public class TeamBuilderTest
     // #112: in one build, the Team at 50% or better gets none and the one under gets 5
     @Test
     public void onlyTheTeamUnderHalfGetsSuggestions()
-    {   // the first 12 Great League meta species: the best Team wins 58.8% here, the second 46.3%
-        List<TeamResult> teams = BUILDER.build(League.GREAT, List.of(), twelveMetaSpecies()).teams();
+    {   // Great League meta species 21-28: the best Team wins 66% here, the second 35% (gamemaster 2026-12-13)
+        List<TeamResult> teams = BUILDER.build(League.GREAT, List.of(), metaSpecies(20, 8)).teams();
 
-        assertTrue(teams.get(0).winRate().rate() >= 0.5, "best wins " + teams.get(0).winRate().rate());
-        assertTrue(teams.get(0).suggestions().isEmpty());
-        assertTrue(teams.get(1).winRate().rate() < 0.5, "second wins " + teams.get(1).winRate().rate());
-        assertEquals(5, teams.get(1).suggestions().size());
+        assertTrue(teams.stream().anyMatch(t -> t.winRate().rate() >= 0.5), "no Team wins half");
+        assertTrue(teams.stream().anyMatch(t -> t.winRate().rate() < 0.5), "every Team wins half");
+        for (TeamResult team : teams)
+        {
+            double rate = team.winRate().rate();
+            assertEquals(rate < 0.5 ? 5 : 0, team.suggestions().size(), "a Team winning " + rate);
+        }
     }
 
     /** The first 12 Great League meta species, as checklist ticks. */
     private static List<OwnedSpecies> twelveMetaSpecies()
     {
-        return new MetaLookup(SPECIES, MOVES).meta(League.GREAT).stream().limit(12)
+        return metaSpecies(0, 12);
+    }
+
+    /** {@code count} Great League meta species after the first {@code skip}, as checklist ticks. */
+    private static List<OwnedSpecies> metaSpecies(int skip, int count)
+    {
+        return new MetaLookup(SPECIES, MOVES).meta(League.GREAT).stream().skip(skip).limit(count)
             .map(p -> new OwnedSpecies(p.combatant().species().speciesId(), p.combatant().shadow())).toList();
     }
 

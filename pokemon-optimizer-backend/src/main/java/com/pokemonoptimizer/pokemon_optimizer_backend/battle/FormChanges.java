@@ -10,9 +10,9 @@ import com.pokemonoptimizer.pokemon_optimizer_backend.gamemaster.MoveLookup;
  * Mimikyu: its Disguise blocks the first Charged Move that hits it unshielded, like a free shield (1 damage). It is
  * then Busted for the rest of the battle, switching included, with -1 Defense.
  * <p>
- * Morpeko: after its first Charged Move it is Hangry, and Aura Wheel becomes Dark instead of Electric. In the game it
- * flips back with every Charged Move; PvPoke's simulator leaves it Hangry until it switches out, and this matches
- * PvPoke. Its forms share stats and types, so only the move changes.
+ * Morpeko: every Charged Move flips it between Full Belly and Hangry, and Aura Wheel is Electric or Dark to match. Its
+ * forms share stats and types, so only the move changes. (PvPoke used to leave it Hangry until it switched out; its
+ * gamemaster of 2026-12-13 gave Hangry its own form change back, as in the game.)
  */
 final class FormChanges
 {
@@ -41,12 +41,17 @@ final class FormChanges
         mimikyu.applyStatBuffs(0, -1);
     }
 
-    /** Battle.useMove's post-attack form change for a "charged_move" trigger: Morpeko goes Hangry. True if it changed. */
+    /** Battle.useMove's post-attack form change for a "charged_move" trigger: Morpeko toggles form. True if it changed. */
     static boolean afterChargedMove(BattlePokemon attacker)
     {
         if (MORPEKO_FULL_BELLY.equals(attacker.formId))
         {
             setMorpekoForm(attacker, MORPEKO_HANGRY);
+            return true;
+        }
+        if (MORPEKO_HANGRY.equals(attacker.formId))
+        {
+            setMorpekoForm(attacker, MORPEKO_FULL_BELLY);
             return true;
         }
         return false;
