@@ -4,6 +4,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.core.JacksonException;
 
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.io.IOException;
 import java.io.InputStream;
@@ -15,6 +16,7 @@ import java.util.Set;
 @Component
 public class SpeciesLookup
 {
+    private static final String RETURN = "RETURN";
     private final HashMap<String, SpeciesTraits> traitsById = new HashMap<>();
     /** Every non-shadow form's evolution family, unreleased ones included, so a line can be walked through them. */
     private final HashMap<String, Family> familyById = new HashMap<>();
@@ -51,14 +53,21 @@ public class SpeciesLookup
                     int baseSta = pokemon.baseStats().hp();
                     int baseAtk = pokemon.baseStats().atk();
                     int baseDef = pokemon.baseStats().def();
+                    boolean shadowEligible = pokemon.tags().contains("shadoweligible");
+                    List<String> charged = pokemon.chargedMoves();
+                    Set<String> legacy = new HashSet<>(pokemon.legacyMoves());
+                    if (shadowEligible && !charged.contains(RETURN))
+                    {   // Purifying teaches Return; PvPoke adds it to the pool as a legacy move (Pokemon.js) rather than list it
+                        charged = new ArrayList<>(charged);
+                        charged.add(RETURN);
+                        legacy.add(RETURN);
+                    }
                     //pvpoke splits these into legacy and elite moves, we do just elite moves
-                    HashSet<String> eliteMoves = new HashSet<>();
-                    eliteMoves.addAll(pokemon.legacyMoves());
+                    HashSet<String> eliteMoves = new HashSet<>(legacy);
                     eliteMoves.addAll(pokemon.eliteMoves());
                     Set<String> finalEliteMoves = Set.copyOf(eliteMoves);
-                    legacyById.put(pokemon.speciesId(), Set.copyOf(pokemon.legacyMoves()));
-                    Learnset learnset = new Learnset(pokemon.fastMoves(), pokemon.chargedMoves(), finalEliteMoves);
-                    boolean shadowEligible = pokemon.tags().contains("shadoweligible");
+                    legacyById.put(pokemon.speciesId(), Set.copyOf(legacy));
+                    Learnset learnset = new Learnset(pokemon.fastMoves(), List.copyOf(charged), finalEliteMoves);
                     SpeciesType species = new SpeciesType(dex, speciesName, speciesId, baseSta, baseAtk, baseDef, learnset, pokemon.types(), shadowEligible);
                     if (!pokemon.released())
                     {
