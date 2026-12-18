@@ -36,3 +36,14 @@ export function proofStats(stats: SiteStats): ProofStat[] {
   }
   return shown
 }
+
+/**
+ * The strip's width and columns for this many numbers: one column each (two rows of two on tablets for four), so a
+ * lone number or three sit centred with no empty column beside them. Whole class names, so Tailwind finds them.
+ */
+export function proofGridClass(count: number): string {
+  if (count <= 1) return 'max-w-xs'
+  if (count === 2) return 'max-w-2xl sm:grid-cols-2'
+  if (count === 3) return 'max-w-4xl sm:grid-cols-3'
+  return 'max-w-5xl sm:grid-cols-2 lg:grid-cols-4'
+}

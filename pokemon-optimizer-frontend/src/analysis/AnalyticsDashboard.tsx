@@ -257,18 +257,24 @@ function TopTeams({ teams }: { teams: TeamRanking[] }) {
                 {t.battles} battles · {t.wins}W {t.losses}L
               </p>
               <p className="text-xs text-muted">
-                Avg score {one(t.averageScore)} · Win rate {one(t.winRatePct)}%
+                Avg score {one(t.averageScore)} · Win rate {realWinRate(t)}
               </p>
             </li>
           ))}
         </ol>
       )}
       <p className="mt-3 text-xs text-subtle">
-        Rank score: average execution 60%, win rate 40%. Win rate is estimated, since recordings that stop early have no
-        result.
+        Rank score: average execution 60%, win rate 40%. Recordings that stop early have no result, so for the rank
+        score a team's win rate starts at 50% and moves toward its real one as results come in.
       </p>
     </section>
   )
+}
+
+/** Wins over battles with a known result ("–" with none yet); winRatePct is the smoothed estimate the rank score uses. */
+function realWinRate(team: TeamRanking): string {
+  const results = team.wins + team.losses
+  return results === 0 ? '–' : `${one((100 * team.wins) / results)}%`
 }
 
 const OUTCOME: Record<'WIN' | 'LOSS', string> = { WIN: 'Win', LOSS: 'Loss' }

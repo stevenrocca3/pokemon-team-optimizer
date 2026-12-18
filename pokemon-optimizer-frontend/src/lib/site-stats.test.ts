@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { niceFloor, proofStats } from './site-stats'
+import { niceFloor, proofGridClass, proofStats } from './site-stats'
 import type { SiteStats } from '../types'
 
 const stats = (over: Partial<SiteStats> = {}): SiteStats => ({
@@ -44,5 +44,15 @@ describe('proofStats', () => {
     expect(proofStats(rated(24, 4.8))).toEqual([])
     expect(proofStats(rated(80, 3.6))).toEqual([])
     expect(proofStats(rated(80, 4.64))).toEqual([{ value: 4.6, suffix: '/5', label: 'from 80 ratings', decimals: 1 }])
+  })
+})
+
+describe('proofGridClass', () => {
+  // one column per number, so one or three numbers sit centred with no empty column beside them
+  it('gives each count its own number of columns', () => {
+    expect(proofGridClass(1)).toBe('max-w-xs')
+    expect(proofGridClass(2)).toBe('max-w-2xl sm:grid-cols-2')
+    expect(proofGridClass(3)).toBe('max-w-4xl sm:grid-cols-3')
+    expect(proofGridClass(4)).toBe('max-w-5xl sm:grid-cols-2 lg:grid-cols-4')
   })
 })
